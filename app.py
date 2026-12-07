@@ -241,6 +241,11 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
         text_muted = "#94A3B8"
         accent = "#818CF8"
         accent_grad = "linear-gradient(145deg, #6366F1, #818CF8)"
+
+        info_bg, info_fg, info_bd = "#1E293B", "#DBEAFE", "#60A5FA"
+        succ_bg, succ_fg, succ_bd = "#142E25", "#D1FAE5", "#34D399"
+        warn_bg, warn_fg, warn_bd = "#332614", "#FEF3C7", "#FBBF24"
+        err_bg, err_fg, err_bd = "#361B20", "#FEE2E2", "#F87171"
     else:
         bg = "#E8ECF4"
         shadow_dark = "#C6CCD9"
@@ -249,6 +254,11 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
         text_muted = "#64748B"
         accent = "#6366F1"
         accent_grad = "linear-gradient(145deg, #6366F1, #7C3AED)"
+
+        info_bg, info_fg, info_bd = "#DCEAFE", "#1E3A8A", "#3B82F6"
+        succ_bg, succ_fg, succ_bd = "#D5F5E3", "#064E3B", "#10B981"
+        warn_bg, warn_fg, warn_bd = "#FEF0C7", "#78350F", "#F59E0B"
+        err_bg, err_fg, err_bd = "#FEE2E2", "#7F1D1D", "#EF4444"
 
     raised = f"7px 7px 14px {shadow_dark}, -7px -7px 14px {shadow_light}"
     raised_sm = f"4px 4px 8px {shadow_dark}, -4px -4px 8px {shadow_light}"
@@ -273,7 +283,9 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
         [data-testid="stAppViewContainer"] h1,
         [data-testid="stAppViewContainer"] h2,
         [data-testid="stAppViewContainer"] h3,
-        [data-testid="stAppViewContainer"] h4 {{
+        [data-testid="stAppViewContainer"] h4,
+        [data-testid="stMetricValue"], [data-testid="stMetricLabel"] p,
+        [data-testid="stFileUploaderFileName"], [data-testid="stFileUploaderFile"] small {{
             color: {text_main};
         }}
         .stCaption, [data-testid="stCaptionContainer"] p {{
@@ -285,6 +297,43 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
             max-width: 800px;
         }}
 
+        /* Notifications (Info, Success, Warning, Error) */
+        [data-testid="stAlert"] {{
+            border-radius: 14px !important;
+            border: none !important;
+            box-shadow: {raised_sm} !important;
+            padding: 0.2rem 0.4rem !important;
+        }}
+        [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) {{
+            background-color: {info_bg} !important;
+            border-left: 5px solid {info_bd} !important;
+        }}
+        [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) * {{
+            color: {info_fg} !important;
+        }}
+        [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {{
+            background-color: {succ_bg} !important;
+            border-left: 5px solid {succ_bd} !important;
+        }}
+        [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) * {{
+            color: {succ_fg} !important;
+        }}
+        [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) {{
+            background-color: {warn_bg} !important;
+            border-left: 5px solid {warn_bd} !important;
+        }}
+        [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) * {{
+            color: {warn_fg} !important;
+        }}
+        [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) {{
+            background-color: {err_bg} !important;
+            border-left: 5px solid {err_bd} !important;
+        }}
+        [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) * {{
+            color: {err_fg} !important;
+        }}
+
+        /* Hero Card */
         .neu-hero {{
             background: {bg};
             border-radius: 24px;
@@ -319,6 +368,7 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
             font-weight: 700;
         }}
 
+        /* Tabs */
         [data-baseweb="tab-list"] {{
             gap: 0.65rem;
             background-color: {bg};
@@ -345,6 +395,7 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
             display: none !important;
         }}
 
+        /* Cards & Expanders */
         [data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: {bg} !important;
             border: none !important;
@@ -353,13 +404,35 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
             box-shadow: {raised} !important;
             margin-bottom: 0.5rem;
         }}
+        [data-testid="stExpander"] {{
+            background-color: {bg} !important;
+            border: none !important;
+            border-radius: 16px !important;
+            box-shadow: {raised_sm} !important;
+        }}
 
+        /* Inputs & Dropdown Menus */
         .stTextArea textarea, .stTextInput input, [data-baseweb="select"] > div {{
             background-color: {bg} !important;
             color: {text_main} !important;
             border-radius: 14px !important;
             border: none !important;
             box-shadow: {inset} !important;
+        }}
+        [data-baseweb="popover"], [data-baseweb="menu"], ul[role="listbox"] {{
+            background-color: {bg} !important;
+            color: {text_main} !important;
+            border-radius: 14px !important;
+            box-shadow: {raised} !important;
+            border: none !important;
+        }}
+        li[role="option"] {{
+            background-color: {bg} !important;
+            color: {text_main} !important;
+        }}
+        li[role="option"]:hover, li[aria-selected="true"] {{
+            background-color: {shadow_light} !important;
+            color: {accent} !important;
         }}
         [data-testid="stFileUploaderDropzone"] {{
             background-color: {bg} !important;
@@ -369,6 +442,7 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
             color: {text_main} !important;
         }}
 
+        /* Buttons */
         .stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {{
             background-color: {bg} !important;
             color: {text_main} !important;
@@ -395,6 +469,7 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
             color: #FFFFFF !important;
         }}
 
+        /* Item Cards & Badges */
         .item-title {{
             font-size: 1.15rem;
             font-weight: 800;
@@ -518,10 +593,21 @@ def init_session_state() -> None:
             st.session_state[key] = factory()
 
 
+def _read_setting(key: str, default: str = "") -> str:
+    val = os.getenv(key, "").strip()
+    if val:
+        return val
+    try:
+        secret_val = st.secrets.get(key, "")
+        return str(secret_val).strip() if secret_val else default
+    except Exception:
+        return default
+
+
 def get_app_config() -> tuple[Optional[str], str, str]:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model_name = os.getenv("GEMINI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
-    admin_pin = os.getenv("ADMIN_PIN", "1234").strip() or "1234"
+    api_key = _read_setting("GEMINI_API_KEY")
+    model_name = _read_setting("GEMINI_MODEL", DEFAULT_MODEL) or DEFAULT_MODEL
+    admin_pin = _read_setting("ADMIN_PIN", "1234") or "1234"
     return (api_key if api_key else None), model_name, admin_pin
 
 
@@ -708,7 +794,7 @@ def main() -> None:
     )
 
     if not api_key:
-        st.error("API key is not configured in `.env`. Please check your environment setup.")
+        st.error("API key is not configured in `.env` or Streamlit Secrets.")
 
     tab_lost, tab_found, tab_all = st.tabs(
         ["🔍 I lost something", "📸 Log found item (Staff)", "📋 All found items"]
@@ -745,7 +831,7 @@ def main() -> None:
 
         if search_clicked:
             if not api_key:
-                st.error("Search is unavailable until the server `.env` key is configured.")
+                st.error("Search is unavailable until the server API key is configured.")
             elif img_err:
                 st.error(img_err)
             elif not available_items:
@@ -837,7 +923,7 @@ def main() -> None:
                 st.image(f_bytes, caption="Found item photo", width=240)
                 if st.button("✨ Analyze Photo with AI", use_container_width=True):
                     if not api_key:
-                        st.error("AI analysis is unavailable until the server `.env` key is configured.")
+                        st.error("AI analysis is unavailable until the server API key is configured.")
                     else:
                         rate_err = check_rate_limit()
                         if rate_err:
