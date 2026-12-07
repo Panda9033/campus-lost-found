@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Lost &amp; Found</title>
+  <style>
+    :root {
+      --bg: #E8ECF4;
+      --sd: #C6CCD9;
+      --sl: #FFFFFF;
+      --text: #1E293B;
+      --muted: #475569;
+      --accent: #6366F1;
+      --accent-grad: linear-gradient(145deg, #6366F1, #7C3AED);
+      --info-bg: #DBEAFE; --info-fg: #1E3A8A; --info-bd: #2563EB;
+      --succ-bg: #D1FAE5; --succ-fg: #064E3B; --succ-bd: #059669;
+      --err-bg: #FEE2E2;  --err-fg: #7F1D1D;  --err-bd: #DC2626;
+    }
+    body.dark {
+      --bg: #1E222B;
+      --sd: #13161C;
+      --sl: #292E3A;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --accent: #818CF8;
+      --accent-grad: linear-gradient(145deg, #6366F1, #818CF8);
+      --info-bg: #1E293B; --info-fg: #DBEAFE; --info-bd: #60A5FA;
+      --succ-bg: #142E25; --succ-fg: #D1FAE5; --succ-bd: #34D399;
+      --err-bg: #361B20;  --err-fg: #FEE2E2;  --err-bd: #F87171;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding: 1.5rem 1rem 3rem; transition: background 0.2s, color 0.2s;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .raised { box-shadow: 7px 7px 14px var(--sd), -7px -7px 14px var(--sl); }
+    .raised-sm { box-shadow: 4px 4px 8px var(--sd), -4px -4px 8px var(--sl); }
+    .inset { box-shadow: inset 4px 4px 8px var(--sd), inset -4px -4px 8px var(--sl); }
+
+    .hero {
+      background: var(--bg); border-radius: 24px; padding: 1.5rem 1.7rem;
+      margin-bottom: 1.4rem;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    h1 { margin: 0 0 0.35rem; font-size: 1.75rem; font-weight: 800; }
+    .sub { margin: 0 0 1rem; color: var(--muted); font-size: 0.95rem; }
+    .pills { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .pill {
+      background: var(--bg); padding: 0.3rem 0.85rem; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; color: var(--accent);
+    }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem;
+      padding: 0.5rem; border-radius: 18px; margin-bottom: 1.3rem;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 0.65rem 0.5rem; border-radius: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--bg); color: var(--accent); box-shadow: 4px 4px 8px var(--sd), -4px -4px 8px var(--sl); }
+
+    .card { background: var(--bg); border-radius: 20px; padding: 1.25rem; margin-bottom: 1rem; }
+    textarea, input, select {
+      width: 100%; border: none; outline: none; background: var(--bg); color: var(--text);
+      padding: 0.8rem 1rem; border-radius: 14px; font-size: 0.95rem; margin-bottom: 0.85rem;
+    }
+    textarea::placeholder, input::placeholder { color: var(--muted); }
+    label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem; }
+
+    .btn {
+      border: none; background: var(--bg); color: var(--text); padding: 0.65rem 1.1rem;
+      border-radius: 14px; font-weight: 700; cursor: pointer; font-size: 0.92rem;
+    }
+    .btn:active { box-shadow: inset 4px 4px 8px var(--sd), inset -4px -4px 8px var(--sl); }
+    .btn-primary { background: var(--accent-grad); color: #fff; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 140px; }
+
+    .alert {
+      border-radius: 14px; padding: 0.85rem 1rem; margin: 0.75rem 0; font-weight: 600; font-size: 0.92rem;
+    }
+    .alert-info { background: var(--info-bg); color: var(--info-fg); border-left: 5px solid var(--info-bd); }
+    .alert-succ { background: var(--succ-bg); color: var(--succ-fg); border-left: 5px solid var(--succ-bd); }
+    .alert-err  { background: var(--err-bg);  color: var(--err-fg);  border-left: 5px solid var(--err-bd); }
+
+    .item-card { display: flex; gap: 1rem; justify-content: space-between; align-items: flex-start; }
+    .item-img { width: 110px; height: 110px; object-fit: cover; border-radius: 14px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.4rem 0 0.6rem; }
+    .badge { padding: 0.22rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: var(--bg); }
+    .progress-wrap { background: var(--bg); border-radius: 999px; height: 10px; margin: 0.6rem 0 0.35rem; overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--accent-grad); border-radius: 999px; }
+    .reason { padding: 0.65rem 0.9rem; border-radius: 12px; font-size: 0.88rem; margin-top: 0.55rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero raised">
+      <div class="hero-top">
+        <div>
+          <h1>🎒 Campus Lost &amp; Found</h1>
+          <p class="sub">Semantic matching powered by AI — understands descriptions, photos, Hindi &amp; Hinglish.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn raised-sm" id="themeBtn">🌙 Dark</button>
+          <button class="btn raised-sm" id="staffBtn">🔒 Staff</button>
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill raised-sm" id="availPill">🟡 0 Available</span>
+        <span class="pill raised-sm" id="claimedPill">✅ 0 Claimed</span>
+        <span class="pill raised-sm">🌐 EN · HI · Hinglish</span>
+      </div>
+    </div>
+
+    <div id="staffBox" class="card raised hidden">
+      <div id="staffLoggedOut">
+        <label for="pinInput">🔒 Staff Login</label>
+        <div class="row">
+          <input type="password" id="pinInput" class="inset" placeholder="Enter Staff PIN" style="margin:0;" />
+          <button class="btn btn-primary raised-sm" id="loginBtn" style="flex:0 0 auto;">Unlock</button>
+        </div>
+        <div id="loginMsg"></div>
+      </div>
+      <div id="staffLoggedIn" class="hidden">
+        <div class="row" style="align-items:center;">
+          <strong style="flex:2;">🔓 Staff Mode Active</strong>
+          <button class="btn raised-sm" id="clearAllBtn">🗑️ Clear All</button>
+          <button class="btn raised-sm" id="logoutBtn">🔒 Lock</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs inset">
+      <button class="tab-btn active" data-tab="lost">🔍 I lost something</button>
+      <button class="tab-btn" data-tab="found">📸 Log item (Staff)</button>
+      <button class="tab-btn" data-tab="all">📋 All found items</button>
+    </div>
+
+    <section id="tab-lost">
+      <div class="card raised">
+        <label for="lostQuery">Describe what you lost</label>
+        <textarea id="lostQuery" class="inset" rows="3" maxlength="500" placeholder="e.g., 'dark laptop bag left near reading room' or 'mera kala bag kho gaya'"></textarea>
+        <label for="lostPhoto">Optional reference photo (PNG, JPG, WEBP — max 3 MB)</label>
+        <input type="file" id="lostPhoto" class="inset" accept="image/png,image/jpeg,image/webp" />
+        <div class="row">
+          <button class="btn btn-primary raised-sm" id="searchBtn" style="flex:3;">Search Found Items</button>
+          <button class="btn raised-sm" id="clearSearchBtn" style="flex:1;">Clear</button>
+        </div>
+        <div id="searchStatus"></div>
+      </div>
+      <div id="searchResults"></div>
+    </section>
+
+    <section id="tab-found" class="hidden">
+      <div id="foundLocked" class="alert alert-info raised-sm">🔒 Staff login required (click 🔒 Staff at the top) to add or modify found items.</div>
+      <div id="foundFormCard" class="card raised hidden">
+        <label for="foundPhoto">Upload photo of found item (optional, max 3 MB)</label>
+        <input type="file" id="foundPhoto" class="inset" accept="image/png,image/jpeg,image/webp" />
+        <button class="btn raised-sm" id="analyzeBtn" style="width:100%; margin-bottom:1rem;">✨ Analyze Photo with AI</button>
+        <div id="analyzeStatus"></div>
+
+        <label for="foundTitle">Item Title</label>
+        <input type="text" id="foundTitle" class="inset" maxlength="120" placeholder="e.g., Blue Stainless Steel Water Bottle" />
+        <label for="foundDesc">Item Description</label>
+        <textarea id="foundDesc" class="inset" rows="3" maxlength="500" placeholder="Describe color, brand, size, or distinguishing marks..."></textarea>
+
+        <div class="row">
+          <div>
+            <label for="foundLoc">Found Location</label>
+            <select id="foundLoc" class="inset">
+              <option>Library</option><option>Cafeteria</option><option>Admin Block</option>
+              <option>Main Gate</option><option>Sports Ground</option>
+            </select>
+          </div>
+          <div>
+            <label for="foundDesk">Pickup Desk</label>
+            <select id="foundDesk" class="inset">
+              <option>Main Gate Security Desk</option><option>Library Front Counter</option>
+              <option>Student Affairs (Admin Block)</option><option>Cafeteria Cashier</option>
+              <option>Sports Complex Office</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary raised-sm" id="addItemBtn" style="width:100%;">Add to Found Items</button>
+        <div id="addStatus"></div>
+      </div>
+    </section>
+
+    <section id="tab-all" class="hidden">
+      <div class="card raised">
+        <div class="row">
+          <input type="text" id="filterText" class="inset" placeholder="Filter by keyword..." style="margin:0; flex:2;" />
+          <select id="filterLoc" class="inset" style="margin:0;">
+            <option>All Locations</option><option>Library</option><option>Cafeteria</option>
+            <option>Admin Block</option><option>Main Gate</option><option>Sports Ground</option>
+          </select>
+          <select id="filterStatus" class="inset" style="margin:0;">
+            <option>All Statuses</option><option>Available</option><option>Claimed</option>
+          </select>
+        </div>
+      </div>
+      <div id="allItemsList"></div>
+    </section>
+  </div>
+
+  <script>
+    const state = { items: [], token: sessionStorage.getItem("staffToken") || "" };
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+    function setAlert(el, kind, msg) {
+      el.innerHTML = msg ? `<div class="alert alert-${kind} raised-sm">${esc(msg)}</div>` : "";
+    }
+    function fileToB64(file) {
+      return new Promise((res, rej) => {
+        if (!file) return res(null);
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = () => rej(new Error("Could not read file."));
+        r.readAsDataURL(file);
+      });
+    }
+    function updateAuthUI() {
+      const isAdmin = Boolean(state.token);
+      document.getElementById("staffLoggedOut").classList.toggle("hidden", isAdmin);
+      document.getElementById("staffLoggedIn").classList.toggle("hidden", !isAdmin);
+      document.getElementById("foundLocked").classList.toggle("hidden", isAdmin);
+      document.getElementById("foundFormCard").classList.toggle("hidden", !isAdmin);
+      document.getElementById("staffBtn").textContent = isAdmin ? "🔓 Staff" : "🔒 Staff";
+    }
+
+    async function loadItems() {
+      const res = await fetch("/api/items");
+      const data = await res.json();
+      state.items = data.items || [];
+      const avail = state.items.filter(i => i.status === "Available").length;
+      document.getElementById("availPill").textContent = `🟡 ${avail} Available`;
+      document.getElementById("claimedPill").textContent = `✅ ${state.items.length - avail} Claimed`;
+      renderAllItems();
+    }
+
+    function itemCardHTML(item, matchInfo = null) {
+      const isAdmin = Boolean(state.token);
+      const statusCol = item.status === "Claimed" ? "#10B981" : "#6366F1";
+      const statusTxt = item.status === "Claimed" ? "✅ Claimed" : "● Available";
+      const adminBtns = isAdmin ? `
+        <div class="row" style="margin-top:0.75rem;">
+          <button class="btn raised-sm" onclick="toggleStatus('${esc(item.id)}')">
+            ${item.status === "Claimed" ? "↩️ Restore" : "✅ Claim / Returned"}
+          </button>
+          <button class="btn raised-sm" onclick="deleteItem('${esc(item.id)}')">🗑️ Delete</button>
+        </div>` : "";
+      const matchBlock = matchInfo ? `
+        <div class="progress-wrap inset"><div class="progress-bar" style="width:${Number(matchInfo.score)}%;"></div></div>
+        <div style="font-size:0.82rem; font-weight:700;">Match Confidence: ${Number(matchInfo.score)}%</div>
+        <div class="reason inset"><strong>Why it matches:</strong> ${esc(matchInfo.reason)}</div>` : "";
+      const imgBlock = item.photo ? `<img class="item-img raised-sm" src="${esc(item.photo)}" alt="Item" />` : "";
+
+      return `
+        <div class="card raised">
+          <div class="item-card">
+            <div style="flex:1;">
+              <div style="font-size:1.1rem; font-weight:800;">${esc(item.title)}</div>
+              <div class="badges">
+                <span class="badge raised-sm">${esc(item.id)}</span>
+                <span class="badge raised-sm">📍 ${esc(item.location)}</span>
+                <span class="badge raised-sm" style="color:${statusCol};">${statusTxt}</span>
+              </div>
+              <div style="font-size:0.94rem;">${esc(item.description)}</div>
+              <div style="font-size:0.82rem; color:var(--muted); margin-top:0.45rem;">
+                🏢 <strong>Pickup:</strong> ${esc(item.pickup_desk)} • 📅 ${esc(item.date_found)}
+              </div>
+              ${matchBlock}
+              ${adminBtns}
+            </div>
+            ${imgBlock}
+          </div>
+        </div>`;
+    }
+
+    function renderAllItems() {
+      const q = document.getElementById("filterText").value.trim().toLowerCase();
+      const loc = document.getElementById("filterLoc").value;
+      const st = document.getElementById("filterStatus").value;
+      const list = state.items.filter(i =>
+        (loc === "All Locations" || i.location === loc) &&
+        (st === "All Statuses" || i.status === st) &&
+        (!q || i.title.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.id.toLowerCase().includes(q))
+      );
+      const container = document.getElementById("allItemsList");
+      container.innerHTML = list.length
+        ? list.map(i => itemCardHTML(i)).join("")
+        : `<div class="alert alert-info raised-sm">${state.items.length ? "No items match those filters." : "No items logged yet."}</div>`;
+    }
+
+    window.toggleStatus = async (id) => {
+      const res = await fetch(`/api/items/${encodeURIComponent(id)}/toggle`, {
+        method: "POST", headers: { Authorization: `Bearer ${state.token}` }
+      });
+      if (res.status === 401) { state.token = ""; sessionStorage.removeItem("staffToken"); updateAuthUI(); }
+      await loadItems();
+    };
+
+    window.deleteItem = async (id) => {
+      const res = await fetch(`/api/items/${encodeURIComponent(id)}`, {
+        method: "DELETE", headers: { Authorization: `Bearer ${state.token}` }
+      });
+      if (res.status === 401) { state.token = ""; sessionStorage.removeItem("staffToken"); updateAuthUI(); }
+      await loadItems();
+    };
+
+    document.getElementById("themeBtn").onclick = () => {
+      const dark = document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent = dark ? "☀️ Light" : "🌙 Dark";
+    };
+    document.getElementById("staffBtn").onclick = () => {
+      document.getElementById("staffBox").classList.toggle("hidden");
+    };
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["lost", "found", "all"].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", btn.dataset.tab !== t);
+        });
+      };
+    });
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const pin = document.getElementById("pinInput").value;
+      const res = await fetch("/api/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json();
+      if (!res.ok) return setAlert(document.getElementById("loginMsg"), "err", data.error);
+      state.token = data.token;
+      sessionStorage.setItem("staffToken", data.token);
+      document.getElementById("pinInput").value = "";
+      setAlert(document.getElementById("loginMsg"), "", "");
+      updateAuthUI();
+      renderAllItems();
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      state.token = ""; sessionStorage.removeItem("staffToken");
+      updateAuthUI(); renderAllItems();
+    };
+
+    document.getElementById("clearAllBtn").onclick = async () => {
+      await fetch("/api/items/clear", { method: "POST", headers: { Authorization: `Bearer ${state.token}` } });
+      await loadItems();
+    };
+
+    document.getElementById("clearSearchBtn").onclick = () => {
+      document.getElementById("lostQuery").value = "";
+      document.getElementById("lostPhoto").value = "";
+      document.getElementById("searchResults").innerHTML = "";
+      setAlert(document.getElementById("searchStatus"), "", "");
+    };
+
+    document.getElementById("searchBtn").onclick = async () => {
+      const statusEl = document.getElementById("searchStatus");
+      const resultsEl = document.getElementById("searchResults");
+      const query = document.getElementById("lostQuery").value;
+      const file = document.getElementById("lostPhoto").files[0];
+      setAlert(statusEl, "info", "Searching available items...");
+      resultsEl.innerHTML = "";
+      try {
+        const photo = await fileToB64(file);
+        const res = await fetch("/api/search", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, photo })
+        });
+        const data = await res.json();
+        if (!res.ok) return setAlert(statusEl, "err", data.error);
+        if (!data.matches.length) return setAlert(statusEl, "info", "No strong matches found (all scores below 30%).");
+        setAlert(statusEl, "succ", `Found ${data.matches.length} potential match(es):`);
+        resultsEl.innerHTML = data.matches.map(m => itemCardHTML(m.item, m)).join("");
+      } catch (e) {
+        setAlert(statusEl, "err", "Could not complete search right now.");
+      }
+    };
+
+    document.getElementById("analyzeBtn").onclick = async () => {
+      const statusEl = document.getElementById("analyzeStatus");
+      const file = document.getElementById("foundPhoto").files[0];
+      if (!file) return setAlert(statusEl, "err", "Please select a photo first.");
+      setAlert(statusEl, "info", "Analyzing photo with AI...");
+      try {
+        const photo = await fileToB64(file);
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.token}` },
+          body: JSON.stringify({ photo })
+        });
+        const data = await res.json();
+        if (!res.ok) return setAlert(statusEl, "err", data.error);
+        document.getElementById("foundTitle").value = data.title;
+        document.getElementById("foundDesc").value = data.description;
+        setAlert(statusEl, "succ", "Details extracted! Review and click Add.");
+      } catch {
+        setAlert(statusEl, "err", "Could not analyze photo.");
+      }
+    };
+
+    document.getElementById("addItemBtn").onclick = async () => {
+      const statusEl = document.getElementById("addStatus");
+      const file = document.getElementById("foundPhoto").files[0];
+      try {
+        const photo = await fileToB64(file);
+        const res = await fetch("/api/items", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.token}` },
+          body: JSON.stringify({
+            title: document.getElementById("foundTitle").value,
+            description: document.getElementById("foundDesc").value,
+            location: document.getElementById("foundLoc").value,
+            pickup_desk: document.getElementById("foundDesk").value,
+            photo
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return setAlert(statusEl, "err", data.error);
+        document.getElementById("foundTitle").value = "";
+        document.getElementById("foundDesc").value = "";
+        document.getElementById("foundPhoto").value = "";
+        setAlert(statusEl, "succ", `Saved item ${data.id}!`);
+        await loadItems();
+      } catch {
+        setAlert(statusEl, "err", "Could not save item.");
+      }
+    };
+
+    ["filterText", "filterLoc", "filterStatus"].forEach(id => {
+      document.getElementById(id).oninput = renderAllItems;
+    });
+
+    updateAuthUI();
+    loadItems();
+  </script>
+</body>
+</html>
