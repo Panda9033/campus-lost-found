@@ -250,15 +250,15 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
         bg = "#E8ECF4"
         shadow_dark = "#C6CCD9"
         shadow_light = "#FFFFFF"
-        text_main = "#2D3748"
-        text_muted = "#64748B"
-        accent = "#6366F1"
+        text_main = "#1E293B"
+        text_muted = "#475569"
+        accent = "#4F46E5"
         accent_grad = "linear-gradient(145deg, #6366F1, #7C3AED)"
 
-        info_bg, info_fg, info_bd = "#DCEAFE", "#1E3A8A", "#3B82F6"
-        succ_bg, succ_fg, succ_bd = "#D5F5E3", "#064E3B", "#10B981"
-        warn_bg, warn_fg, warn_bd = "#FEF0C7", "#78350F", "#F59E0B"
-        err_bg, err_fg, err_bd = "#FEE2E2", "#7F1D1D", "#EF4444"
+        info_bg, info_fg, info_bd = "#DBEAFE", "#1E3A8A", "#2563EB"
+        succ_bg, succ_fg, succ_bd = "#D1FAE5", "#064E3B", "#059669"
+        warn_bg, warn_fg, warn_bd = "#FEF3C7", "#78350F", "#D97706"
+        err_bg, err_fg, err_bd = "#FEE2E2", "#7F1D1D", "#DC2626"
 
     raised = f"7px 7px 14px {shadow_dark}, -7px -7px 14px {shadow_light}"
     raised_sm = f"4px 4px 8px {shadow_dark}, -4px -4px 8px {shadow_light}"
@@ -299,38 +299,55 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
 
         /* Notifications (Info, Success, Warning, Error) */
         [data-testid="stAlert"] {{
-            border-radius: 14px !important;
+            background-color: {info_bg} !important;
             border: none !important;
+            border-left: 5px solid {info_bd} !important;
+            border-radius: 14px !important;
             box-shadow: {raised_sm} !important;
-            padding: 0.2rem 0.4rem !important;
+            padding: 0.25rem 0.5rem !important;
+        }}
+        [data-testid="stAlert"] > div,
+        [data-testid="stAlert"] [role="alert"],
+        [data-baseweb="notification"] {{
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
         }}
         [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) {{
             background-color: {info_bg} !important;
             border-left: 5px solid {info_bd} !important;
         }}
-        [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) * {{
+        [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) *,
+        [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) svg {{
             color: {info_fg} !important;
+            fill: {info_fg} !important;
         }}
         [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {{
             background-color: {succ_bg} !important;
             border-left: 5px solid {succ_bd} !important;
         }}
-        [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) * {{
+        [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) *,
+        [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) svg {{
             color: {succ_fg} !important;
+            fill: {succ_fg} !important;
         }}
         [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) {{
             background-color: {warn_bg} !important;
             border-left: 5px solid {warn_bd} !important;
         }}
-        [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) * {{
+        [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) *,
+        [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) svg {{
             color: {warn_fg} !important;
+            fill: {warn_fg} !important;
         }}
         [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) {{
             background-color: {err_bg} !important;
             border-left: 5px solid {err_bd} !important;
         }}
-        [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) * {{
+        [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) *,
+        [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) svg {{
             color: {err_fg} !important;
+            fill: {err_fg} !important;
         }}
 
         /* Hero Card */
@@ -410,14 +427,27 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
             border-radius: 16px !important;
             box-shadow: {raised_sm} !important;
         }}
+        [data-testid="stExpander"] summary, [data-testid="stExpander"] summary * {{
+            background-color: transparent !important;
+            color: {text_main} !important;
+        }}
 
-        /* Inputs & Dropdown Menus */
+        /* Inputs, File Uploader & Dropdown Menus */
         .stTextArea textarea, .stTextInput input, [data-baseweb="select"] > div {{
             background-color: {bg} !important;
             color: {text_main} !important;
             border-radius: 14px !important;
             border: none !important;
             box-shadow: {inset} !important;
+        }}
+        .stTextArea textarea::placeholder, .stTextInput input::placeholder {{
+            color: {text_muted} !important;
+            opacity: 1 !important;
+        }}
+        [data-testid="stTextInput"] button {{
+            background: transparent !important;
+            box-shadow: none !important;
+            color: {text_main} !important;
         }}
         [data-baseweb="popover"], [data-baseweb="menu"], ul[role="listbox"] {{
             background-color: {bg} !important;
@@ -441,9 +471,17 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
             box-shadow: {inset} !important;
             color: {text_main} !important;
         }}
+        [data-testid="stFileUploaderDropzone"] span,
+        [data-testid="stFileUploaderDropzone"] small {{
+            color: {text_muted} !important;
+        }}
 
-        /* Buttons */
-        .stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {{
+        /* All Buttons (including File Uploader Browse/Upload button) */
+        .stButton > button,
+        .stFormSubmitButton > button,
+        .stDownloadButton > button,
+        [data-testid="stFileUploaderDropzone"] button,
+        [data-testid="stBaseButton-secondary"] {{
             background-color: {bg} !important;
             color: {text_main} !important;
             border-radius: 14px !important;
@@ -452,7 +490,15 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
             box-shadow: {raised_sm} !important;
             transition: box-shadow 0.15s ease, transform 0.15s ease !important;
         }}
-        .stButton > button:hover, .stFormSubmitButton > button:hover, .stDownloadButton > button:hover {{
+        .stButton > button *,
+        [data-testid="stFileUploaderDropzone"] button *,
+        [data-testid="stBaseButton-secondary"] * {{
+            color: {text_main} !important;
+        }}
+        .stButton > button:hover,
+        .stFormSubmitButton > button:hover,
+        .stDownloadButton > button:hover,
+        [data-testid="stFileUploaderDropzone"] button:hover {{
             transform: translateY(-1px);
             color: {accent} !important;
         }}
@@ -465,7 +511,8 @@ def inject_neumorphism_css(dark_mode: bool) -> None:
             color: #FFFFFF !important;
             box-shadow: {raised_sm} !important;
         }}
-        .stButton > button[kind="primary"] p, .stFormSubmitButton > button[kind="primary"] p {{
+        .stButton > button[kind="primary"] *,
+        .stFormSubmitButton > button[kind="primary"] * {{
             color: #FFFFFF !important;
         }}
 
